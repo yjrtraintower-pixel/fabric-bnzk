@@ -85,9 +85,21 @@ $ fab update  # update repos (and dependencies in virtualenv) only
 $ fab shell:'ps fux'  # check server processes
 $ fab dj:createsuperuser  # execute django management command
 $ fab memory  # memory consumption
+$ fab check_old_logs:30  # list log files unchanged for at least 30 days
 $ fab restart  # restart only
 $ fab get_db get_media  # fetch db and media files
 ```
+
+### Checking for old logs
+
+Run `fab check_old_logs:30` on the web hosts to check `~/nginx/logs` and
+`~/supervisor/logs`, including their archive directories. Replace `30` with
+any positive whole number of days. The check uses the modification time of
+each regular file, regardless of its name, and counts full 24-hour periods.
+
+The task lists matching paths without reading file contents or changing any
+files. It skips missing directories and symbolic links. If neither directory
+is available, it reports that separately from a check that found no old files.
 
 ## env vars/files
 
