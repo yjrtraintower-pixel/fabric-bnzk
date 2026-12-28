@@ -21,6 +21,7 @@ from fabric_bnzk.tasks.gunicorn import (
     stop_gunicorn,
 )
 from fabric_bnzk.tasks.helper_tasks import (
+    check_old_logs,
     dj,
     fix_permissions,
     get_media,
@@ -93,6 +94,7 @@ __all__ = [
     "version",
     "shell",
     "memory",
+    "check_old_logs",
     "get_media",
     "put_media",
     "virtualenv",
