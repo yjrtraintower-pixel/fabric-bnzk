@@ -1,6 +1,6 @@
 import os
 
-from fabric.api import cd, env, roles, run, task
+from fabric.api import abort, cd, env, hide, roles, run, task
 from fabric.contrib.console import confirm
 from fabric.contrib.project import rsync_project
 from fabric.utils import puts
@@ -143,6 +143,34 @@ def memory():
         "ps -U %s --no-headers -o rss | awk '{ sum+=$1} END {print int(sum/1024) \"MB\"}'"
         % (env.main_user)
     )
+
+
+@task
+@roles("web")
+def check_old_logs(days):
+    """List Nginx and Supervisor log files unchanged for at least N days."""
+    if not str(days).isdecimal() or int(days) < 1:
+        abort("days must be a positive integer")
+
+    # find -mtime +N counts strictly more than N complete 24-hour periods.
+    cutoff = int(days) - 1
+    with hide("running"):
+        result = run(
+            f"""
+            checked=no
+            for dir in "$HOME/nginx/logs" "$HOME/supervisor/logs"; do
+                [ -d "$dir" ] && [ ! -L "$dir" ] || continue
+                checked=yes
+                find "$dir" -type f -mtime +{cutoff} -print || exit 1
+            done
+            if [ "$checked" = no ]; then
+                echo "No log directories found."
+            fi
+            """,
+            pty=False,
+        )
+    if result.succeeded and not result:
+        puts("No old log files found.")
 
 
 def fix_permissions(path="."):
