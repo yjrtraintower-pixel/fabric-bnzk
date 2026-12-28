@@ -1,5 +1,6 @@
 === (ongoing) ===
 
+- add a read-only check_old_logs task for Nginx and Supervisor logs
 
 === 0.1.3 (2026-10-13) ==
 
